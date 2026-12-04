@@ -6,3 +6,5 @@ outputs/*
 !outputs/.gitkeep
 .DS_Store
 .claude/logs.md
+.claude/
+.ipynb_checkpoints/
