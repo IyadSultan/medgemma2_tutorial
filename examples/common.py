@@ -9,7 +9,7 @@ import mimetypes
 import os
 from pathlib import Path
 
-from openai import OpenAI
+from openai import APIConnectionError, OpenAI
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -59,9 +59,13 @@ def ask(messages, max_tokens=1024, thinking=False, sampling=GOOGLE_SAMPLING, **k
     """Send a chat request; return the full message object (content, reasoning, tool_calls)."""
     sampling = dict(sampling)
     extra = {**sampling.pop("extra_body", {}), "enable_thinking": thinking}
-    resp = client.chat.completions.create(
-        model=MODEL, messages=messages, max_tokens=max_tokens, extra_body=extra, **sampling, **kw
-    )
+    try:
+        resp = client.chat.completions.create(
+            model=MODEL, messages=messages, max_tokens=max_tokens, extra_body=extra, **sampling, **kw
+        )
+    except APIConnectionError:
+        raise SystemExit(f"MedGemma server not running at {client.base_url}. Start it in another terminal:\n"
+                         f"  python -m mlx_vlm.server --model {MODEL} --port 8080")
     return resp.choices[0].message
 
 
